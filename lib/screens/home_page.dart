@@ -91,20 +91,50 @@ class _HomePageState extends State<HomePage> {
                   itemCount: employees.length,
                   itemBuilder: (context, index) {
                     final emp = employees[index];
-                    return Card(
+                    return Container(
                       margin: const EdgeInsets.symmetric(
                         horizontal: 12,
-                        vertical: 6,
+                        vertical: 8,
                       ),
-                      elevation: 2,
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: Colors.blueAccent,
-                          child: Icon(Icons.person, color: Colors.white),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Colors.blue.shade50, Colors.white],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
-                        title: Text('${emp.firstName} ${emp.lastName}'),
-                        subtitle: Text(emp.position),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.3),
+                            blurRadius: 6,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor:
+                              Colors.primaries[index % Colors.primaries.length],
+                          child: Text(
+                            emp.firstName[0].toUpperCase(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          '${emp.firstName} ${emp.lastName}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          emp.position,
+                          style: const TextStyle(color: Colors.black54),
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right_rounded,
+                          color: Colors.grey,
+                        ),
                         onTap: () {
                           showDialog(
                             context: context,
