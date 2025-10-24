@@ -1,8 +1,20 @@
-class Employee {
-  final String firstName;
-  final String lastName;
-  final String position;
-  final String email;
+import 'package:hive/hive.dart';
+
+part 'employee.g.dart';
+
+@HiveType(typeId: 0)
+class Employee extends HiveObject {
+  @HiveField(0)
+  String firstName;
+
+  @HiveField(1)
+  String lastName;
+
+  @HiveField(2)
+  String position;
+
+  @HiveField(3)
+  String email;
 
   Employee({
     required this.firstName,

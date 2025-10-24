@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 import '../models/employee.dart';
 
 class AddEmployeePage extends StatefulWidget {
@@ -14,26 +15,35 @@ class _AddEmployeePageState extends State<AddEmployeePage> {
   final _lastNameCtrl = TextEditingController();
   final _positionCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
-  bool _emailErrorVisible = false;
 
   bool _isEmailValid(String email) {
     return RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(email);
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_isEmailValid(_emailCtrl.text)) {
-      setState(() => _emailErrorVisible = true);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Invalid email format!')));
       return;
     }
 
-    final emp = Employee(
+    final newEmployee = Employee(
       firstName: _firstNameCtrl.text,
       lastName: _lastNameCtrl.text,
       position: _positionCtrl.text,
       email: _emailCtrl.text,
     );
 
-    Navigator.pop(context, emp);
+    final box = Hive.box<Employee>('employeesBox');
+    await box.add(newEmployee);
+
+    // ✅ Show success message
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Employee successfully added!')),
+    );
+
+    Navigator.pop(context);
   }
 
   @override
@@ -47,36 +57,26 @@ class _AddEmployeePageState extends State<AddEmployeePage> {
           child: Column(
             children: [
               TextFormField(
-                key: const Key('firstNameField'),
                 controller: _firstNameCtrl,
-                decoration: const InputDecoration(labelText: 'Ime'),
+                decoration: const InputDecoration(labelText: 'First Name'),
               ),
               TextFormField(
-                key: const Key('lastNameField'),
                 controller: _lastNameCtrl,
-                decoration: const InputDecoration(labelText: 'Priimek'),
+                decoration: const InputDecoration(labelText: 'Last Name'),
               ),
               TextFormField(
-                key: const Key('positionField'),
                 controller: _positionCtrl,
-                decoration: const InputDecoration(labelText: 'Delovno mesto'),
+                decoration: const InputDecoration(labelText: 'Position'),
               ),
               TextFormField(
-                key: const Key('emailField'),
                 controller: _emailCtrl,
                 decoration: const InputDecoration(labelText: 'Email'),
               ),
-              if (_emailErrorVisible)
-                const Text(
-                  'Neveljaven email!',
-                  key: Key('emailError'),
-                  style: TextStyle(color: Colors.red),
-                ),
               const SizedBox(height: 20),
               ElevatedButton(
                 key: const Key('saveEmployee'),
                 onPressed: _save,
-                child: const Text('Shrani'),
+                child: const Text('Save'),
               ),
             ],
           ),
