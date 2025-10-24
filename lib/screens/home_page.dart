@@ -43,6 +43,7 @@ class _HomePageState extends State<HomePage> {
       ),
       body: Column(
         children: [
+          // 🔍 Search bar
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
@@ -53,9 +54,7 @@ class _HomePageState extends State<HomePage> {
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                        },
+                        onPressed: _searchCtrl.clear,
                       )
                     : null,
                 border: OutlineInputBorder(
@@ -64,6 +63,8 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+
+          // 👥 Employee list
           Expanded(
             child: ValueListenableBuilder(
               valueListenable: box.listenable(),
@@ -120,16 +121,60 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('fabAdd'),
-        tooltip: 'Add new employee',
-        onPressed: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const AddEmployeePage()),
-          );
-        },
-        child: const Icon(Icons.add),
+
+      // 🧭 Two Floating Action Buttons (Add + Clear)
+      floatingActionButton: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          FloatingActionButton(
+            key: const Key('fabAdd'),
+            heroTag: 'addEmployee',
+            tooltip: 'Add new employee',
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AddEmployeePage()),
+              );
+            },
+            child: const Icon(Icons.add),
+          ),
+          const SizedBox(height: 10),
+          FloatingActionButton(
+            key: const Key('fabClear'),
+            heroTag: 'clearEmployees',
+            backgroundColor: Colors.redAccent,
+            tooltip: 'Delete all employees',
+            onPressed: () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (_) => AlertDialog(
+                  title: const Text('Confirm'),
+                  content: const Text(
+                    'Are you sure you want to delete all employees?',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (confirm == true) {
+                await box.clear();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('All employees deleted')),
+                );
+              }
+            },
+            child: const Icon(Icons.delete_forever),
+          ),
+        ],
       ),
     );
   }
