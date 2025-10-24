@@ -14,6 +14,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
+  String _selectedFilter = 'All';
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final box = Hive.box<Employee>('employeesBox');
+    final filterOptions = ['All', 'Manager', 'Developer', 'Designer', 'HR'];
 
     return Scaffold(
       appBar: AppBar(
@@ -64,19 +66,49 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
 
+          // 🔽 Filter Dropdown
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: DropdownButtonFormField<String>(
+              value: _selectedFilter,
+              items: filterOptions
+                  .map(
+                    (filter) =>
+                        DropdownMenuItem(value: filter, child: Text(filter)),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                setState(() {
+                  _selectedFilter = value!;
+                });
+              },
+              decoration: InputDecoration(
+                labelText: 'Filter by position',
+                prefixIcon: const Icon(Icons.filter_list),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
           // 👥 Employee list
           Expanded(
             child: ValueListenableBuilder(
               valueListenable: box.listenable(),
               builder: (context, Box<Employee> box, _) {
-                final employees = box.values
-                    .where(
-                      (emp) =>
-                          emp.firstName.toLowerCase().contains(_searchQuery) ||
-                          emp.lastName.toLowerCase().contains(_searchQuery) ||
-                          emp.position.toLowerCase().contains(_searchQuery),
-                    )
-                    .toList();
+                final employees = box.values.where((emp) {
+                  final matchesSearch =
+                      emp.firstName.toLowerCase().contains(_searchQuery) ||
+                      emp.lastName.toLowerCase().contains(_searchQuery) ||
+                      emp.position.toLowerCase().contains(_searchQuery);
+                  final matchesFilter =
+                      _selectedFilter == 'All' ||
+                      emp.position.toLowerCase() ==
+                          _selectedFilter.toLowerCase();
+                  return matchesSearch && matchesFilter;
+                }).toList();
 
                 if (employees.isEmpty) {
                   return const Center(
@@ -152,7 +184,7 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
 
-      // 🧭 Two Floating Action Buttons (Add + Clear)
+      // 🧭 Floating Buttons
       floatingActionButton: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
@@ -198,7 +230,9 @@ class _HomePageState extends State<HomePage> {
               if (confirm == true) {
                 await box.clear();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('All employees deleted')),
+                  const SnackBar(
+                    content: Text('All employees deleted successfully'),
+                  ),
                 );
               }
             },
